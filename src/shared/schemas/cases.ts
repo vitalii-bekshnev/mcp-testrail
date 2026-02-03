@@ -415,3 +415,41 @@ export const updateCaseDataSchema = z
 
 export type AddCaseData = z.infer<typeof addCaseDataSchema>;
 export type UpdateCaseData = z.infer<typeof updateCaseDataSchema>;
+
+// -----------------------------------------------
+// Priority schemas
+// -----------------------------------------------
+
+// Schema for retrieving priorities
+export const getPrioritiesSchema = z.object({});
+
+// Response schema for Priority
+export const TestRailPrioritySchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	short_name: z.string(),
+	is_default: z.boolean(),
+	priority: z.number(),
+});
+
+export type TestRailPriority = z.infer<typeof TestRailPrioritySchema>;
+export type GetPrioritiesInput = z.infer<typeof getPrioritiesSchema>;
+
+// -----------------------------------------------
+// Template schemas
+// -----------------------------------------------
+
+// Schema for retrieving templates
+export const getTemplatesSchema = z.object({
+	projectId: z.number().describe("TestRail Project ID"),
+});
+
+// Response schema for Template
+export const TestRailTemplateSchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	is_default: z.boolean(),
+});
+
+export type TestRailTemplate = z.infer<typeof TestRailTemplateSchema>;
+export type GetTemplatesInput = z.infer<typeof getTemplatesSchema>;

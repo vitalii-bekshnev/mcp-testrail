@@ -5,6 +5,8 @@ import {
 	TestRailCaseField,
 	TestRailCaseType,
 	TestRailCaseHistory,
+	TestRailPriority,
+	TestRailTemplate,
 	addCaseDataSchema,
 	updateCaseDataSchema,
 	AddCaseData,
@@ -302,6 +304,40 @@ export class CasesClient extends BaseTestRailClient {
 			await this.client.post(endpoint, { case_ids: caseIds });
 		} catch (error) {
 			throw handleApiError(error, "Failed to delete test cases");
+		}
+	}
+
+	/**
+	 * Gets all available priority levels
+	 * @returns Promise with array of priorities
+	 */
+	async getPriorities(): Promise<TestRailPriority[]> {
+		try {
+			const response: AxiosResponse<TestRailPriority[]> = await this.client.get(
+				"/api/v2/get_priorities",
+			);
+			return response.data;
+		} catch (error) {
+			throw handleApiError(error, "Failed to get priorities");
+		}
+	}
+
+	/**
+	 * Gets all available templates for a project
+	 * @param projectId The ID of the project
+	 * @returns Promise with array of templates
+	 */
+	async getTemplates(projectId: number): Promise<TestRailTemplate[]> {
+		try {
+			const response: AxiosResponse<TestRailTemplate[]> = await this.client.get(
+				`/api/v2/get_templates/${projectId}`,
+			);
+			return response.data;
+		} catch (error) {
+			throw handleApiError(
+				error,
+				`Failed to get templates for project ${projectId}`,
+			);
 		}
 	}
 }

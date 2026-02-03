@@ -13,6 +13,8 @@ import {
 	moveTestCasesToSectionSchema,
 	getTestCaseHistorySchema,
 	updateTestCasesSchema,
+	getPrioritiesSchema,
+	getTemplatesSchema,
 	TestRailCase,
 	TestRailCaseSchema,
 } from "../../shared/schemas/cases.js";
@@ -757,6 +759,71 @@ export function registerCaseTools(
 			} catch (error) {
 				const errorResponse = createErrorResponse(
 					`Error updating test cases for project ${args.projectId}`,
+					error,
+				);
+				return {
+					content: [{ type: "text", text: JSON.stringify(errorResponse) }],
+					isError: true,
+				};
+			}
+		},
+	);
+
+	// Get all priorities
+	server.tool(
+		"getPriorities",
+		"Retrieves all available priority levels in TestRail / TestRailで利用可能な全優先度レベルを取得します",
+		{},
+		async (args, extra) => {
+			try {
+				const priorities = await testRailClient.cases.getPriorities();
+				const successResponse = createSuccessResponse(
+					"Priorities retrieved successfully",
+					{
+						priorities,
+					},
+				);
+				return {
+					content: [{ type: "text", text: JSON.stringify(successResponse) }],
+				};
+			} catch (error) {
+				const errorResponse = createErrorResponse(
+					"Error fetching priorities",
+					error,
+				);
+				return {
+					content: [{ type: "text", text: JSON.stringify(errorResponse) }],
+					isError: true,
+				};
+			}
+		},
+	);
+
+	// Get all templates for a project
+	server.tool(
+		"getTemplates",
+		"Retrieves all available case templates for a project / プロジェクトで利用可能な全テンプレートを取得します",
+		{
+			projectId: getTemplatesSchema.shape.projectId.describe(
+				"TestRail Project ID to get templates for / テンプレートを取得するTestRailプロジェクトID",
+			),
+		},
+		async (args, extra) => {
+			try {
+				const { projectId } = args;
+				const templates = await testRailClient.cases.getTemplates(projectId);
+				const successResponse = createSuccessResponse(
+					"Templates retrieved successfully",
+					{
+						templates,
+					},
+				);
+				return {
+					content: [{ type: "text", text: JSON.stringify(successResponse) }],
+				};
+			} catch (error) {
+				const errorResponse = createErrorResponse(
+					`Error fetching templates for project ${args.projectId}`,
 					error,
 				);
 				return {
